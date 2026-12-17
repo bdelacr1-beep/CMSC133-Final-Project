@@ -5,6 +5,10 @@ public class Customer extends Person {
 		super(name, eggs, milkBottles, money);
 	}
 	public String toString() {
-		return "Customer " + super.toString() + " in their basket, and " + super.getMoney() + "dollars left.";
+		if(super.getMoney()>=0) {
+			return "Customer " + super.toString() + " in their basket, and " + super.getMoney() + "dollars left.";
+		}else {
+			return "Customer " + super.toString() + " in their basket, and  is" + super.getMoney() + "dollars in debt to the farm! Yikes!";
+		}
 	}
 }
