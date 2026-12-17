@@ -33,6 +33,15 @@ public class Person {
 		double d=this.getMoney();
 		return d;
 	}
+	public void addEggs(int i) {
+		eggs+=i;
+	}
+	public void addMilk(int i) {
+		milkBottles+=i;
+	}
+	public void addCash(double d) {
+		money+=d;
+	}
 	public String toString() {
 		return name + " has " + eggs + " eggs and " + milkBottles + " bottles of milk";
 	}

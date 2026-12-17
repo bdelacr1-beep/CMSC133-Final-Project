@@ -1,7 +1,9 @@
 package farmManager;
 
+import java.io.File;
+import java.io.FileNotFoundException;
 import java.util.ArrayList;
-import java.util.Comparator;
+import java.util.Scanner;
 //Most of this project was rehashed from the Media Rental Manager project, 
 //with the file reading method being a rehash from the Photo Manager project. 
 //Meaningful changes will have lengthier comments documenting their changes.
@@ -12,39 +14,32 @@ public class FarmManager {
 		animalList=new ArrayList<>();
 		peopleList=new ArrayList<>();
 	}
-	//adds a customer and automatically sorts
+	//adds a customer
 	public void addCustomer(String name, int eggs, int milk, double money) {
 		peopleList.add(new Customer(name, eggs, milk, money));
-		peopleList.sort(Comparator.comparing(Customer::getName));
 	}
-	//adds a farmhand then sorts
-	public void addFarmhand(String name, String address, String plan) {
-		peopleList.add(new Farmhand(name, address, plan));
-		customerList.sort(Comparator.comparing(Farmhand::getName));
+	//adds a farmhand
+	public void addFarmhand(String name, int eggs, int milk, double money) {
+		peopleList.add(new Farmhand(name, eggs, milk, money));
 	}
 	//adds a  movie and automatically sorts
-	@Override
-	public void addMovie(String title, int copiesAvailable, String rating) {
-		mediaList.add(new Movie(title, copiesAvailable, rating));
-		mediaList.sort(null);
+	public void addCow(String name, int milk) {
+		animalList.add(new Cow(name, milk));
 	}
 
 	//adds an album and automatically sorts
-	@Override
-	public void addAlbum(String title, int copiesAvailable, String artist, String songs) {
-		mediaList.add(new Album(title, copiesAvailable, artist, songs));
-		mediaList.sort(null);
+	public void addChicken(String name, int eggs) {
+		animalList.add(new Chicken(name, eggs));
 	}
 	
-	//prints out customer info
-	@Override
-	public String getAllCustomersInfo() {
-		String cList="***** Customers' Information *****\n";
-		for(Customer c: customerList) {
-			cList+=c;
-			cList+="\n";
+	//prints out info of customers and farmhands
+	public String getAllPeopleInfo() {
+		String pList="***** Farm Folk Information *****\n";
+		for(Person p: peopleList) {
+			pList+=p;
+			pList+="\n";
 		}
-		return cList;
+		return pList;
 	}
 	//prints out animal info
 	public String getAllAnimalInfo() {
@@ -56,91 +51,78 @@ public class FarmManager {
 		return aList;
 	}
 
-	@Override
-	//adds media to queue, creates a  reference to interest queue and traverses it to ensure media is not already included
-	public boolean addToQueue(String customerName, String mediaTitle) {
-		ArrayList<String> existingQueue;
-		for(Customer c:customerList) {
-			if(c.getName().equals(customerName)) {
-				existingQueue=c.getInterestQueue();
-				for(int i=0;i<existingQueue.size();i++){
-					if(existingQueue.get(i).equals(mediaTitle)) {
-						return false;
+	//allows a targeted farmhand to collect goods from a specific animal
+	public boolean collectGoods(String farmhandName, String animalName) {
+		for(Person p:peopleList) {
+			if(p.getName().equals(farmhandName)) {
+				if(p.getClass()==Farmhand.class) {
+					for(int i=0;i<animalList.size();i++){
+						if(animalList.get(i).getName().equals(animalName)) {
+							Farmhand s=(Farmhand) p;
+							animalList.get(i).collectGoods(s);
+							return true;
+						}
 					}
 				}
-				c.addToInterestQueue(searchMedia(mediaTitle, null, null, null));
 			}
 		}
-		return true;
+		return false;
 	}
 
-	@Override
-	//genuine mess
-	//in order to iterate safely, uses a copy of the original interest queue and only increases i
-	//after the mediaList is fully searched
-	//after a match, the loop for media list breaks and then i increases allowing it to search again
-	//this took way longer than it had any right to
-	@Override
-	public String processRequests() {
-		String processed ="";
-		for(Customer c:customerList) {
-			ArrayList<String> interestQueue=new ArrayList<>(c.getInterestQueue());
-				int i=0;
-				while(i<interestQueue.size()) {
-				 for(int z=0;z<mediaList.size();z++) {
-					 if(mediaList.get(z).getTitle().equals(interestQueue.get(i))) {
-						 if(mediaList.get(z).getCopies()>0) {
-							 c.addToRentedQueue(mediaList.get(z).getTitle());
-							 processed+="Sending " +mediaList.get(z).getTitle() + " to " + c.getName()+"\n";
-							 mediaList.get(z).setCopies(-1);
-							 this.removeFromQueue(c.getName(), mediaList.get(z).getTitle());
-							 break;
-						 	}
-					 	}
-				 	}i++;
-				}
-		}
-		return processed;
-	}
-	//creates a copy array, searches for the media in the rented queue, if it finds it
-	//then it removes it and also searches mediaList for it and adds a copy
-	@Override
-
-	//sets every boolean to false by default just so they're defined, then redefines them based on if
-	//media is a movie or album
-	@Override
-	public ArrayList<String> searchMedia(String title, String rating, String artist, String songs) {
-		ArrayList<String> filteredList= new ArrayList<>();
-		boolean ratingMatch=false;
-		boolean artistMatch=false;
-		boolean songsMatch=false;
-		boolean titleMatch=false;
-		for(Media m: mediaList) {
-			if(m instanceof Movie) {
-				Movie movie=(Movie)m;
-				titleMatch=(title==null||title.equalsIgnoreCase(m.getTitle()));
-				ratingMatch=(rating==null||rating.equalsIgnoreCase(movie.getRating()));
-				artistMatch=(artist==null);
-				songsMatch=(songs==null);
-			}else if(m instanceof Album) {
-				titleMatch=(title==null||title.equalsIgnoreCase(m.getTitle()));
-				Album album=(Album)m;
-				String[]list = album.getSongs().split(", ");
-				artistMatch=(artist==null||artist.equalsIgnoreCase(album.getArtist()));
-				ratingMatch=(rating==null);
-				if(songs!=null) {
-					for(int i=0; i<list.length;i++) {
-						songsMatch=(songs.equalsIgnoreCase(list[i]));
+	//allows a targeted farmhand to sell to a specific customer
+	public boolean sellGoods(String farmhandName, String customerName, int milkOrder, int eggOrder) {
+		for(Person p:peopleList) {
+			if(p.getName().equals(farmhandName)) {
+				if(p.getClass()==Farmhand.class) {
+					for(Person c:peopleList){
+						if(c.getClass()==Customer.class) {
+							for(int i=p.getEggs();c.getEggs()==eggOrder;i--) {
+								if(i==0&&c.getEggs()<eggOrder) {
+									return false;
+								}else {
+									p.addEggs(-1);
+									p.addCash(.10);
+									c.addEggs(1);
+									c.addCash(-.10);
+								}
+							}for(int i=p.getMilk();c.getMilk()==milkOrder;i--) {
+								if(i==0&&c.getMilk()<milkOrder) {
+									return false;
+								}else {
+									p.addMilk(-1);
+									p.addCash(1.25);
+									c.addMilk(1);
+									p.addCash(-1.25);
+								}
+							}
+						return true;
+						}
 					}
+				}
+			}
+		}
+	return false;
+	}
+	//Loads a pre-existing list of farmhands
+	public boolean loadFarmhands(String filename) {
+			try(Scanner s=new Scanner(new File(filename))){
+				if(filename!=null) {
+					while(s.hasNextLine()) {
+						String fList=s.nextLine();
+						String[] parsed=fList.split(" ");
+						this.addFarmhand(parsed[0],Integer.parseInt(parsed[1]),Integer.parseInt(parsed[2]),Double.parseDouble(parsed[3]));
+					}
+					s.close();
+					return true;
 				}else {
-					songsMatch=(songs==null);
+					s.close();
+					return false;
 				}
-			}
-			if(ratingMatch&&artistMatch&&songsMatch&&titleMatch) {
-				filteredList.add(m.getTitle());
+			}catch (FileNotFoundException e) {
+				System.err.println("File not found");
+				return false;
 			}
 		}
-		return filteredList;
-	}
+
 
 }
