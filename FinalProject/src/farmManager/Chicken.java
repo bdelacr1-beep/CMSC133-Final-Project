@@ -8,12 +8,10 @@ public class Chicken implements Animal {
 		this.eggs=eggs;
 	}
 	public String getName() {
-		// TODO Auto-generated method stub
 		String s=name;
 		return s;
 	}
 	public int getGoods() {
-		// TODO Auto-generated method stub
 		int i=eggs;
 		return i;
 	}
