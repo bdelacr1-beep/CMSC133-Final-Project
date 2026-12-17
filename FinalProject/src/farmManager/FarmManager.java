@@ -76,26 +76,25 @@ public class FarmManager {
 				if(p.getClass()==Farmhand.class) {
 					for(Person c:peopleList){
 						if(c.getClass()==Customer.class) {
-							for(int i=p.getEggs();c.getEggs()==eggOrder;i--) {
-								if(i==0&&c.getEggs()<eggOrder) {
-									return false;
+							for(int i=p.getEggs();i>0;i--) {
+								if(c.getEggs()==eggOrder) {
+									break;
 								}else {
 									p.addEggs(-1);
 									p.addCash(.10);
 									c.addEggs(1);
 									c.addCash(-.10);
 								}
-							}for(int i=p.getMilk();c.getMilk()==milkOrder;i--) {
-								if(i==0&&c.getMilk()<milkOrder) {
-									return false;
+							}for(int i=p.getMilk();i>0;i--) {
+								if(c.getMilk()==milkOrder) {
+									return true;
 								}else {
 									p.addMilk(-1);
 									p.addCash(1.25);
 									c.addMilk(1);
-									p.addCash(-1.25);
+									c.addCash(-1.25);
 								}
 							}
-						return true;
 						}
 					}
 				}

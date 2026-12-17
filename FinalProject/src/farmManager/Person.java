@@ -30,7 +30,7 @@ public class Person {
 		return i;
 	}
 	public double getMoney() {
-		double d=this.getMoney();
+		double d=this.money;
 		return d;
 	}
 	public void addEggs(int i) {

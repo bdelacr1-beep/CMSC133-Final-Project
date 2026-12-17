@@ -29,4 +29,7 @@ public class Cow implements Animal {
 			 return collectGoods(f);
 		 }
 	 }
+	 public String toString() {
+			return name + " can be milked for " + milk + " bottles of milk!";
+		}
 }

@@ -6,9 +6,9 @@ public class Customer extends Person {
 	}
 	public String toString() {
 		if(super.getMoney()>=0) {
-			return "Customer " + super.toString() + " in their basket, and " + super.getMoney() + "dollars left.";
+			return "Customer " + super.toString() + " in their basket, and " + super.getMoney() + " dollars left.";
 		}else {
-			return "Customer " + super.toString() + " in their basket, and  is" + super.getMoney() + "dollars in debt to the farm! Yikes!";
+			return "Customer " + super.toString() + " in their basket, and  is " + super.getMoney() + " dollars in debt to the farm! Yikes!";
 		}
 	}
 }

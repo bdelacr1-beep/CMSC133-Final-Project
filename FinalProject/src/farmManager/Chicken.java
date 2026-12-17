@@ -27,4 +27,7 @@ public class Chicken implements Animal {
 			 return collectGoods(f);
 		 }
 	 }
+	public String toString() {
+		return name + " has " + eggs + " eggs!";
+	}
 }

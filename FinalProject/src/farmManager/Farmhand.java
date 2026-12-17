@@ -5,6 +5,6 @@ public class Farmhand extends Person {
 		super(name, eggs, milkBottles, money);
 	}
 	public String toString() {
-		return "Farmhand " + super.toString() + " for sale, and has made" + super.getMoney() + "dollars.";
+		return "Farmhand " + super.toString() + " for sale, and has made " + super.getMoney() + " dollars.";
 	}
 }
